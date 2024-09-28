@@ -4,21 +4,21 @@ namespace Movie_Reservation_System.Models;
 
 public class Movie : ADatabaseModel
 {
-    public string Title { get; set; } // Movie title
-    public string Description { get; set; } // Brief summary or description
-    public string Genre { get; set; } // Genre(s) of the movie (e.g., Action, Drama)
-    public DateTime ReleaseDate { get; set; } // Release date of the movie
-    public int DurationInMinutes { get; set; } // Duration of the movie in minutes
-    public string Language { get; set; } // Language of the movie
-    public string Rating { get; set; } // Movie rating (e.g., PG-13, R)
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public string Genre { get; set; }
+    public DateTime ReleaseDate { get; set; }
+    public int DurationInMinutes { get; set; }
+    public string Language { get; set; }
+    public string Rating { get; set; }
 
     // Relationship properties
-    public ICollection<Showtime> Showtimes { get; set; } // List of showtimes for this movie
-    public ICollection<Actor> Cast { get; set; } // List of main actors in the movie
-    public string Director { get; set; } // Name of the movie director
-    public string PosterUrl { get; set; } // URL for the movie poster image
+    public ICollection<Showtime> Showtimes { get; set; }
+    public ICollection<Actor> Cast { get; set; }
+    public string Director { get; set; }
+    public string PosterUrl { get; set; }
 
     // Optional - Other fields
-    public decimal TicketPrice { get; set; } // Price per ticket for this movie
-    public string TrailerUrl { get; set; } // URL for the movie trailer video
+    public decimal TicketPrice { get; set; }
+    public string TrailerUrl { get; set; }
 }
