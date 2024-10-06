@@ -310,6 +310,61 @@ namespace Movi.Infrastructure.Migrations
                     b.ToTable("Movie");
                 });
 
+            modelBuilder.Entity("Movi.Core.Domain.Entities.Reservation", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ReservedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SeatId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ShowtimeId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShowtimeId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SeatId", "ShowtimeId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Reservations_Seat_Showtime")
+                        .HasFilter("[SeatId] IS NOT NULL AND [ShowtimeId] IS NOT NULL");
+
+                    b.ToTable("Reservations", (string)null);
+                });
+
+            modelBuilder.Entity("Movi.Core.Domain.Entities.Seat", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SeatNumber")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("ShowtimeId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShowtimeId", "IsAvailable")
+                        .HasDatabaseName("IX_Seats_Showtime_Availability");
+
+                    b.ToTable("Seats", (string)null);
+                });
+
             modelBuilder.Entity("Movi.Core.Domain.Entities.Showtime", b =>
                 {
                     b.Property<string>("Id")
@@ -391,6 +446,40 @@ namespace Movi.Infrastructure.Migrations
                         .HasForeignKey("MovieId");
                 });
 
+            modelBuilder.Entity("Movi.Core.Domain.Entities.Reservation", b =>
+                {
+                    b.HasOne("Movi.Core.Domain.Entities.Seat", "Seat")
+                        .WithMany()
+                        .HasForeignKey("SeatId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Movi.Core.Domain.Entities.Showtime", "Showtime")
+                        .WithMany()
+                        .HasForeignKey("ShowtimeId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Movi.Core.Domain.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Seat");
+
+                    b.Navigation("Showtime");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Movi.Core.Domain.Entities.Seat", b =>
+                {
+                    b.HasOne("Movi.Core.Domain.Entities.Showtime", "Showtime")
+                        .WithMany("Seats")
+                        .HasForeignKey("ShowtimeId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Showtime");
+                });
+
             modelBuilder.Entity("Movi.Core.Domain.Entities.Showtime", b =>
                 {
                     b.HasOne("Movi.Core.Domain.Entities.CinemaHall", "CinemaHall")
@@ -418,6 +507,11 @@ namespace Movi.Infrastructure.Migrations
                     b.Navigation("Cast");
 
                     b.Navigation("Showtimes");
+                });
+
+            modelBuilder.Entity("Movi.Core.Domain.Entities.Showtime", b =>
+                {
+                    b.Navigation("Seats");
                 });
 #pragma warning restore 612, 618
         }
