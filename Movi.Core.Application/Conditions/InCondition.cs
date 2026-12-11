@@ -14,12 +14,21 @@ public class InCondition<T>(string fieldName, IEnumerable<object> values)
         var parameter = Expression.Parameter(typeof(T), "x");
         var field = Expression.PropertyOrField(parameter, FieldName);
 
-        // This is the key difference: We cast the values list to the appropriate type
+        // Enumerable.Contains<TField> needs an IEnumerable<TField>, so cast the values to the field's type.
+        var typedValues = typeof(Enumerable)
+            .GetMethod(nameof(Enumerable.Cast))!
+            .MakeGenericMethod(field.Type)
+            .Invoke(null, [Values]);
+        var typedArray = typeof(Enumerable)
+            .GetMethod(nameof(Enumerable.ToArray))!
+            .MakeGenericMethod(field.Type)
+            .Invoke(null, [typedValues]);
+
         var containsExpression = Expression.Call(
             typeof(Enumerable),
             nameof(Enumerable.Contains),
-            [field.Type], // Pass the type of the field for generic Contains
-            Expression.Constant(Values),
+            [field.Type],
+            Expression.Constant(typedArray),
             field
         );
 
