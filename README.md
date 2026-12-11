@@ -44,8 +44,9 @@ This project is a backend system for a Movie Reservation Service that allows use
 Needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and a local SQL Server (the connection string in `Movi.WebAPI/appsettings.Development.json` uses `localhost` with Windows authentication).
 
 ```bash
-# 1. The JWT signing key is not in the repo. Set one for your machine:
+# 1. The JWT signing key is not in the repo. Set one for your machine (at least 64 bytes):
 dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 64)" --project Movi.WebAPI
+#    PowerShell: dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(64))) --project Movi.WebAPI
 
 # 2. Run the API. It creates the database on start.
 dotnet run --project Movi.WebAPI
@@ -54,7 +55,9 @@ dotnet run --project Movi.WebAPI
 dotnet run --project Movi.SeedJob
 ```
 
-The API refuses to start without `Jwt:Key`. Outside Development, set it with the `Jwt__Key` environment variable.
+The API refuses to start without a `Jwt:Key` of at least 64 bytes. Outside Development, set it with the `Jwt__Key` environment variable; token lifetime is `Jwt:DurationInMinutes` (60 by default).
+
+A signing key used to be committed in `appsettings.Development.json`. It is no longer read anywhere; never reuse it.
 
 ## Tests
 
