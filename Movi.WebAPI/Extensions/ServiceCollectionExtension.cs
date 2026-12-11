@@ -49,12 +49,18 @@ public static class ServiceCollectionExtension
         return services;
     }
 
+    private const int MinJwtKeyBytes = 64;
+
     public static IServiceCollection AddAuthenticationService(this IServiceCollection services, IConfiguration config)
     {
         // The key comes from user-secrets in Development or the Jwt__Key environment variable.
         var jwtKey = config["Jwt:Key"];
         if (string.IsNullOrWhiteSpace(jwtKey))
             throw new InvalidOperationException("Jwt:Key is not configured. See README: Run it locally.");
+
+        // Tokens are signed with HMAC-SHA512, which needs a key of at least 64 bytes.
+        if (Encoding.UTF8.GetByteCount(jwtKey) < MinJwtKeyBytes)
+            throw new InvalidOperationException($"Jwt:Key must be at least {MinJwtKeyBytes} bytes long.");
 
         services.AddAuthentication(options =>
         {
