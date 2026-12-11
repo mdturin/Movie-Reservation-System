@@ -9,15 +9,18 @@ public class OrCondition<T>(params ICondition<T>[] conditions)
 {
     public override Expression<Func<T, bool>> ToExpression()
     {
-        var combinedExpression = Conditions
-            .Select(c => c.ToExpression())
-            .Aggregate((expr1, expr2) =>
-                Expression.Lambda<Func<T, bool>>(
-                    Expression.OrElse(expr1.Body, expr2.Body),
-                    expr1.Parameters.Single()
-                ));
+        if (Conditions.Count == 0)
+            return (x) => false;
 
-        return combinedExpression;
+        // Each condition has its own parameter; rebind them all to one, as AndCondition does.
+        var parameter = Expression.Parameter(typeof(T), "x");
+
+        var combinedExpressionBody = Conditions
+            .Select(c => c.ToExpression())
+            .Select(expr => new ReplaceParameterVisitor(expr.Parameters[0], parameter).Visit(expr.Body))
+            .Aggregate(Expression.OrElse);
+
+        return Expression.Lambda<Func<T, bool>>(combinedExpressionBody, parameter);
     }
 }
 
