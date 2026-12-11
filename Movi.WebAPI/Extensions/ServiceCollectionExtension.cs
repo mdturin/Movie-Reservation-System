@@ -51,13 +51,18 @@ public static class ServiceCollectionExtension
 
     public static IServiceCollection AddAuthenticationService(this IServiceCollection services, IConfiguration config)
     {
+        // The key comes from user-secrets in Development or the Jwt__Key environment variable.
+        var jwtKey = config["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(jwtKey))
+            throw new InvalidOperationException("Jwt:Key is not configured. See README: Run it locally.");
+
         services.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         }).AddJwtBearer(options =>
         {
-            var key = Encoding.UTF8.GetBytes(config["Jwt:Key"]);
+            var key = Encoding.UTF8.GetBytes(jwtKey);
             options.TokenValidationParameters = new()
             {
                 ValidateIssuer = false,
